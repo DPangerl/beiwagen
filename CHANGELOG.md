@@ -5,6 +5,14 @@ checked on an FM-1 say so; the rest is built but not yet tested on hardware.
 
 ## [Unreleased]
 
+### Added
+
+- HOME's USB page: the return is silent, holding FX sends a test beep.
+
+### Changed
+
+- USB mode 10 instead of 8: the OP-1 sends its main mix and all four tape tracks. All five pairs seen arriving on an FM-1.
+
 ## [0.2] - 2026-11-16
 
 The first Beiwagen release (0.1 is FM1_AudioBase's, the firmware Beiwagen is forked from).

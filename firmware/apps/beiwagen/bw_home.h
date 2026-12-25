@@ -178,6 +178,7 @@ static void diag_screen(uint32_t ms, int full)
         diag_line(y, b, i ? C_GRAY : C_WHITE);
         y += 17u;
     }
+    diag_line(y, "HOLD FX: BEEP", C_ACCENT);
 }
 
 /* ---- the scope */

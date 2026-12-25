@@ -2,7 +2,8 @@
  * Copyright (C) 2026 Daniel Pangerl */
 /* The mixdown engine (bw_mix.cc, built with the FPU): ints and pointers only across, so app.c may include it.
  *
- * The OP-1's four tape tracks (USB mode 8: four stereo pairs) in, one stereo mix out, which goes back to the OP-1 and
+ * The OP-1's four tape tracks (four stereo pairs, after the main mix in USB mode 10) in, one stereo mix
+ * out, which goes back to the OP-1 and
  * lands on its selected track. Per track: an insert (the effect chain's filter with its drive, or off), a level, an
  * equal-power pan (a balance: unity in the middle, +3 dB on the side kept at the ends), sends after the level to the
  * shared delay and reverb, mute, and "return": the track the mix lands on, kept out of the mix (else it loops).

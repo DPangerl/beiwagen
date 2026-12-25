@@ -30,6 +30,7 @@ comes back.
 **Works now** (tested on an FM-1 with an OP-1 Field, firmware 1.7.3):
 
 - **OP-1 → FM-1:** with the OP-1 in USB mode 8, its four tape tracks arrive as four stereo pairs, 44.1 kHz.
+  The next version uses USB mode 10 (main mix and the four tracks), seen arriving on an FM-1.
 - **FM-1 → OP-1:** the pair chosen with KNOB1 plays on the FM-1 and goes back to the OP-1 as its USB input, to be
   recorded onto another tape track.
 - **Keys → OP-1:** the FM-1's keys play the OP-1 over USB-MIDI (OCT−/+ for octaves; channel and velocity on HOME).

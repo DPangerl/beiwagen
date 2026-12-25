@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Beiwagen: the M-VAVE FM-1 as a USB sidecar for the OP-1 Field. The OP-1 (USB host, 44.1 kHz, USB mode 8) plays
- * its tape tracks into the FM-1; one pair (the source, ALGORITHM) is heard and goes back to the OP-1 as its USB
+/* Beiwagen: the M-VAVE FM-1 as a USB sidecar for the OP-1 Field. The OP-1 (USB host, 44.1 kHz, USB mode 10) plays
+ * its main mix and tape tracks into the FM-1; one pair (the source, ALGORITHM) is heard and goes back to the OP-1 as its USB
  * input; the keys play the OP-1 over USB-MIDI. The platform's USB audio is sys/usb.c (FW_USB_PLAY in, FELUCCA_UAC
  * out; build.txt).
  * From FM1_AudioBase's app (stevexfer, GPL-3.0-only). Modified for Beiwagen, 2026 (Daniel Pangerl): pages and
@@ -22,12 +22,20 @@
 #include "bw_toast.h"
 #include "bw_store.h"
 
+_Static_assert(FW_USB_PLAY_CH == 2 * (1 + BW_MIX_TRACKS), "beiwagen: the main mix and one pair a track");
+
 /* the audio interrupt's (the main loop only reads them, but the gain's target) */
 static volatile int32_t bw_gain_target;     /* Q15: the main loop's, from MASTER */
 static int32_t bw_gain;                     /* Q15: ramped to the target over a block */
 static int16_t bw_in[FW_USB_PLAY_CH * FW_BLOCK];   /* every pair, pair k at bw_in + 2 * frames * k */
 static int16_t bw_scope[BW_SCOPE];
 static volatile uint32_t bw_scope_w;
+
+/* HOME's USB page: the return is silent there (nothing loops), a 1 kHz beep while FX is held, to see on the meters
+   where the OP-1 puts it */
+enum { TEST_OFF, TEST_SILENT, TEST_BEEP };
+static volatile int bw_test;
+#define BEEP_INC ((uint32_t)(1000ull * 4294967296ull / FW_FS))
 
 /* ---- for avis.c (bw_fw.h) */
 uint16_t* ui_fb(void) { return cv_px; }
@@ -286,18 +294,20 @@ static void app_frame(const fw_input_t* in)
     seq_ui_frame();
     seq_leds(in->ms);
     nav(in);
+    bw_test = SECTIONS[sec].pages[sec_page[sec]] != &PG_USB ? TEST_OFF
+              : (in->held & FW_BIT(FW_BTN_FX)) ? TEST_BEEP : TEST_SILENT;
     keys_set_frame(SECTIONS[sec].pages[sec_page[sec]], in->ms);
     draw(SECTIONS[sec].pages[sec_page[sec]], in);
 }
 
-/* the OP-1's four tracks (or silence) through the mixer, its scope, then the volume and the output's meters; the
+/* the OP-1's four tracks (the pairs after the main mix, or silence) through the mixer, its scope, then the volume and the output's meters; the
    mixer sees the final output last (its return detection) */
 static void app_audio(int32_t* lr, uint32_t frames)
 {
     const int32_t g1 = bw_gain_target, step = (g1 - bw_gain) / (int32_t)frames;
     int32_t g = bw_gain;
     uint32_t i, pk[2] = { 0, 0 }, w = bw_scope_w;
-    bw_mix_process(usb_play_begin() && usb_play_read_pairs(bw_in, frames) ? bw_in : 0, FW_USB_PLAY_CH / 2, lr, frames);
+    bw_mix_process(usb_play_begin() && usb_play_read_pairs(bw_in, frames) ? bw_in + 2u * frames : 0, BW_MIX_TRACKS, lr, frames);
     for (i = 0; i < frames; i++) {
         const int32_t l = lr[2u * i], r = lr[2u * i + 1u];
         int32_t ol, or_;
@@ -314,6 +324,11 @@ static void app_audio(int32_t* lr, uint32_t frames)
     }
     bw_gain = g1;
     bw_mix_output(lr, frames);
+    if (bw_test != TEST_OFF) {
+        static uint32_t ph;
+        for (i = 0; i < frames; i++, ph += BEEP_INC)
+            lr[2u * i] = lr[2u * i + 1u] = bw_test == TEST_BEEP ? FW_SINE[ph >> 22] >> 2 : 0;
+    }
     bw_scope_w = w;
     for (i = 0; i < 2u; i++) {
         const uint32_t m = out_meter[i] - (out_meter[i] >> 6);

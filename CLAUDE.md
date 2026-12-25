@@ -1,7 +1,7 @@
 # Beiwagen
 
 FM-1 firmware (M-VAVE FM-1, JieLi AC79, pi32v2) that makes the FM-1 a USB sidecar for the OP-1 Field: the OP-1 is the
-USB host, plays its tape tracks into the FM-1 (44.1 kHz only, USB mode 8 = tracks 1-4 stereo), the FM-1 effects one
+USB host, plays its tape tracks into the FM-1 (44.1 kHz only, USB mode 10 = main mix, then tracks 1-4, stereo), the FM-1 effects one
 pair and sends it back as the OP-1's USB input. A fork of stevexfer's FM1_AudioBase (MOOD_FM1 → GATOR → Felucca,
 GPL-3.0-only). Upstream remote: `upstream` (stevexfer/FM1_AudioBase); ours: `origin` (DPangerl/beiwagen). Public
 repo: everything in English. The app is `firmware/apps/beiwagen/` (default); `audiobase` and `demo` stay as upstream
@@ -18,7 +18,7 @@ untested features (effects, sequencer) as working.
   (HOME: overview, USB diagnostics, scope), `bw_keys.h` (keys → USB-MIDI); unity-included headers, static functions.
 - UI: speed and readability above looks (Daniel: very high UX demand). Flat drawn UI, no bitmaps/renders; redraw only
   what changed; high contrast, large values.
-- Direction (2026-11-15): a mixdown tool + MIDI/sequencer companion. All 4 OP-1 tracks come in (USB mode 8), each
+- Direction (2026-11-15): a mixdown tool + MIDI/sequencer companion. All 4 OP-1 tracks come in (USB mode 10), each
   with its own inserts (filter, distortion) and sends to a shared delay/reverb, mixed to the one stereo return,
   typically tracks 1-3 bounced onto 4. The track the return lands on (the OP-1's selected one) must be muted in the
   mix; plan: detect it by finding the return in the incoming pairs. Presets and patterns stored per key
